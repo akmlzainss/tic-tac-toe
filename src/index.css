@@ -1,0 +1,227 @@
+/* base */
+* { box-sizing: border-box; }
+:root {
+  --cell: 80px;
+  --gap: 10px;
+  --board-size: calc(3 * var(--cell) + 2 * var(--gap));
+  --accent: #007aff;
+  --muted: #f3f4f6;
+}
+
+/* body */
+body {
+  font-family: Inter, "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: #fafafa;
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+}
+
+/* container */
+.game.modern {
+  display: flex;
+  gap: 48px;
+  background: #fff;
+  padding: 36px;
+  border-radius: 20px;
+  box-shadow: 0 18px 44px rgba(15, 23, 42, 0.08);
+  align-items: flex-start;
+}
+
+/* left area (board + controls) */
+.game-board-area {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+}
+
+/* board wrapper */
+.board-wrapper { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.status { font-weight: 600; color: #222; font-size: 1.05rem; }
+
+/* board grid */
+.board {
+  width: var(--board-size);
+  height: var(--board-size);
+  display: grid;
+  grid-template-columns: repeat(3, var(--cell));
+  grid-template-rows: repeat(3, var(--cell));
+  gap: var(--gap);
+  position: relative;
+  background: transparent;
+}
+
+/* squares - remove default button styles */
+.square {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 1px solid #e6e7e9;
+  border-radius: 12px;
+  background: #fff;
+  width: 100%;
+  height: 100%;
+  font-size: 2.2rem;
+  font-weight: 700;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.2s;
+  color: #111;
+  user-select: none;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.6);
+}
+
+.square:hover { transform: translateY(-4px); background: #fbfdff; }
+.square:active { transform: translateY(-1px) scale(0.99); }
+
+/* highlight winning squares */
+.square.highlight {
+  background: #f0fbff;
+  color: var(--accent);
+  box-shadow: 0 6px 18px rgba(0,122,255,0.07);
+}
+
+/* winning line (absolute element inside .board) */
+.winning-line {
+  position: absolute;
+  left: 0;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  height: 6px;
+  border-radius: 6px;
+  transform-origin: left center;
+  transition: transform 700ms cubic-bezier(.22,.9,.37,1);
+  z-index: 6;
+  pointer-events: none;
+}
+
+/* when animate class toggled, scaleX handled inline in React style but we ensure smoothness */
+.winning-line.animate { }
+
+/* controls and new game */
+.controls { margin-top: 8px; }
+.newgame {
+  padding: 8px 14px;
+  background: #fff;
+  border: 1px solid #e6e7e9;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 160ms;
+}
+.newgame:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(2,6,23,0.06); }
+.newgame:active { transform: translateY(0); }
+
+/* right column - time travel */
+.game-info { width: 190px; display: flex; flex-direction: column; gap: 12px; }
+.game-info h3 { margin: 0; font-size: 1rem; color: #333; }
+.moves { display: flex; flex-direction: column; gap: 8px; }
+.move-button {
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid #eef0f2;
+  background: #fff;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.16s, transform 0.12s;
+}
+.move-button:hover { background: #f6f7f8; transform: translateY(-2px); }
+.move-button.active { background: var(--accent); color: white; box-shadow: 0 8px 24px rgba(0,122,255,0.14); }
+
+/* winner overlay */
+.winner-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: all;
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  animation: fadeIn 400ms forwards;
+  z-index: 100;
+}
+
+@keyframes fadeIn {
+  to { opacity: 1; }
+}
+
+.winner-card {
+  pointer-events: all;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  background: rgba(255,255,255,0.98);
+  padding: 40px 50px;
+  border-radius: 20px;
+  box-shadow: 0 24px 60px rgba(15,23,42,0.18);
+  transform: translateY(-30px) scale(0.85);
+  animation: popIn 500ms forwards;
+  border: 1px solid rgba(0, 122, 255, 0.1);
+}
+
+@keyframes popIn {
+  to { transform: translateY(0) scale(1); }
+}
+
+.winner-symbol {
+  font-size: 6rem;
+  font-weight: 800;
+  color: var(--accent);
+  text-shadow: 0 8px 40px rgba(0,122,255,0.2);
+  line-height: 1;
+}
+
+.draw-symbol {
+  font-size: 5rem;
+  line-height: 1;
+  filter: drop-shadow(0 8px 20px rgba(0,0,0,0.08));
+}
+
+.winner-text {
+  font-weight: 700;
+  color: #222;
+  font-size: 1.4rem;
+  margin-bottom: 8px;
+}
+
+.overlay-button {
+  padding: 12px 32px;
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 200ms;
+  box-shadow: 0 8px 24px rgba(0,122,255,0.2);
+}
+
+.overlay-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px rgba(0,122,255,0.3);
+}
+
+.overlay-button:active {
+  transform: translateY(0);
+}
+
+/* responsive small screens */
+@media (max-width: 720px) {
+  .game.modern {
+    flex-direction: column;
+    gap: 20px;
+    padding: 22px;
+  }
+  .game-info { width: 100%; flex-direction: row; overflow-x: auto; gap: 10px; }
+  .moves { flex-direction: row; }
+  .board { transform: scale(0.92); }
+}
